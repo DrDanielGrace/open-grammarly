@@ -1,0 +1,17 @@
+#__og_panel {
+  position: fixed; right: 16px; bottom: 16px; width: 300px; max-height: 40vh;
+  overflow: auto; z-index: 2147483647; display: none;
+  background: #fff; color: #111; border: 1px solid #ddd; border-radius: 12px;
+  box-shadow: 0 8px 30px rgba(0,0,0,.18); font: 13px/1.4 system-ui, sans-serif;
+}
+#__og_panel.og-show { display: block; }
+#__og_panel .og-head { display: flex; align-items: center; gap: 8px; padding: 8px 10px; font-weight: 700; border-bottom: 1px solid #eee; }
+#__og_panel .og-count { background: #111; color: #fff; border-radius: 999px; padding: 0 8px; font-size: 12px; }
+#__og_panel .og-x { margin-left: auto; border: 0; background: transparent; font-size: 16px; cursor: pointer; }
+#__og_panel .og-list { padding: 8px 10px; }
+#__og_panel .og-row { border: 1px solid #eee; border-radius: 8px; padding: 8px; margin-bottom: 8px; }
+#__og_panel .og-msg { font-weight: 600; margin-bottom: 4px; }
+#__og_panel .og-prev { color: #555; margin-bottom: 6px; word-break: break-word; }
+#__og_panel .og-fix { border: 0; background: #111; color: #fff; border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+#__og_panel .og-ok { color: #2a7a2a; }
+#__og_panel .og-err { color: #8a5a00; background: #fff8e6; border: 1px solid #f0dfae; border-radius: 8px; padding: 6px 8px; margin-bottom: 8px; font-size: 12px; }
