@@ -1,7 +1,4 @@
 node_modules/
 dist/
-build/
-.env
-.env.*
+release/
 .DS_Store
-*.log

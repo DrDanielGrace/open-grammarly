@@ -1,13 +1,102 @@
 <!doctype html>
-<html>
-<head><meta charset="utf-8"><style>
-body { font: 13px system-ui; width: 260px; padding: 10px; }
-h1 { font-size: 14px; margin: 0 0 6px; }
-p { color: #555; }
-</style></head>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open Grammarly</title>
+<style>
+:root {
+  --bg: #060b14; --surface: #0c1322; --border: #1c2740;
+  --text: #e6edf7; --muted: #7c8aa5; --accent: #30d97c;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font: 13px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg); color: var(--text); width: 300px; padding: 14px;
+}
+h1 { font-size: 15px; letter-spacing: .04em; display: flex; align-items: center; gap: 7px; }
+h1 svg { width: 18px; height: 18px; color: var(--accent); }
+.site {
+  font-family: var(--mono); font-size: 11px; color: var(--muted);
+  margin: 4px 0 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+label {
+  font-family: var(--mono); font-size: 9.5px; text-transform: uppercase;
+  letter-spacing: .12em; color: var(--muted); display: block; margin-bottom: 4px;
+}
+select, input[type="text"] {
+  font: 13px -apple-system, sans-serif; width: 100%;
+  padding: 7px 9px; border-radius: 6px; color: var(--text);
+  background: var(--surface); border: 1px solid var(--border);
+}
+select:focus, input:focus { outline: none; border-color: var(--accent); }
+.btn {
+  font: 600 11px/1 -apple-system, sans-serif; padding: 7px 11px;
+  border-radius: 6px; cursor: pointer; white-space: nowrap;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  transition: border-color .15s, color .15s;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.primary { background: #12351f; border-color: #23513a; color: #7ee2b0; }
+.btn.danger:hover { border-color: #e5484d; color: #e5484d; }
+.section { margin-bottom: 12px; }
+.dict-list { max-height: 110px; overflow-y: auto; margin-bottom: 6px; }
+.dict-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 4px 2px; border-bottom: 1px dashed var(--border); font-size: 12.5px;
+}
+.dict-item button {
+  background: none; border: 0; color: var(--muted); cursor: pointer;
+  font-size: 14px; padding: 0 4px;
+}
+.dict-item button:hover { color: #e5484d; }
+.dict-empty { color: var(--muted); font-size: 11.5px; padding: 4px 0; }
+.addrow { display: flex; gap: 6px; }
+.status {
+  display: flex; align-items: center; justify-content: space-between;
+  border-top: 1px solid var(--border); padding-top: 10px; margin-top: 2px;
+}
+.engine {
+  font-family: var(--mono); font-size: 9.5px; text-transform: uppercase;
+  letter-spacing: .1em; padding: 4px 8px; border-radius: 999px;
+  border: 1px solid var(--border); color: var(--muted);
+}
+.engine.harper { color: var(--accent); border-color: rgba(48,217,124,.4); }
+.engine.fallback { color: #ffb224; border-color: rgba(255,178,36,.4); }
+.privacy {
+  font-size: 10.5px; color: var(--muted); margin-top: 8px; line-height: 1.4;
+}
+</style>
+</head>
 <body>
-<h1>Open Grammarly</h1>
-<p>Local-first checker. Focus any text field on a page — issues appear bottom-right with one-click Fix.</p>
-<p>Next: swap <code>checker.js</code> for Harper/LanguageTool WASM for full grammar.</p>
+<h1><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20l8-16 8 16M7.5 14h9"/></svg> Open Grammarly</h1>
+<div class="site" id="site-host">loading...</div>
+
+<div class="section">
+  <button class="btn primary" id="pause-btn" type="button">Pause on this site</button>
+</div>
+
+<div class="section">
+  <label for="dialect">English dialect</label>
+  <select id="dialect"></select>
+</div>
+
+<div class="section">
+  <label>Personal dictionary</label>
+  <div class="dict-list" id="dict-list"><div class="dict-empty">No words yet</div></div>
+  <div class="addrow">
+    <input type="text" id="dict-input" placeholder="Add a word...">
+    <button class="btn" id="dict-add" type="button">Add</button>
+  </div>
+</div>
+
+<div class="status">
+  <span class="engine" id="engine">engine: ...</span>
+</div>
+<p class="privacy">Everything runs locally in Harper WASM. 0 bytes sent to cloud.</p>
+
+<script type="module" src="popup.js"></script>
 </body>
 </html>

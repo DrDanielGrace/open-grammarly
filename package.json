@@ -1,16 +1,25 @@
 {
   "name": "open-grammarly",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Local-first, open grammar checker. No cloud, no tracking.",
-  "main": "index.js",
+  "type": "module",
+  "license": "MIT",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "node scripts/build.mjs",
+    "pack": "node scripts/pack.mjs",
+    "dev": "node scripts/build.mjs --watch"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
   "dependencies": {
     "harper.js": "^2.10.0"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.1.9",
+    "@types/node": "^24.0.0",
+    "esbuild": "^0.25.0",
+    "jsdom": "^26.0.0",
+    "typescript": "~5.9.3",
+    "vitest": "^3.0.0"
   }
 }
