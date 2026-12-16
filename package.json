@@ -8,6 +8,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "build": "node scripts/build.mjs",
+    "build:site": "node scripts/build-site.mjs",
     "pack": "node scripts/pack.mjs",
     "dev": "node scripts/build.mjs --watch"
   },

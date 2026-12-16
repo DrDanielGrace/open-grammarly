@@ -1,0 +1,121 @@
+/**
+ * Live sandbox for the Open Grammarly 2.0 showcase site.
+ * Runs the real Harper WASM engine in the visitor's browser —
+ * same checkTextDetailed/readability/applyEdit pipeline as the extension.
+ */
+
+import { checkTextDetailed } from "../src/lib/checker";
+import type { Issue } from "../src/lib/checker";
+import { readability } from "../src/lib/readability";
+import { applyEdit } from "../src/lib/editor";
+import type { DialectName } from "../src/lib/settings";
+
+const textEl = document.getElementById("demo-text") as HTMLTextAreaElement;
+const dialectEl = document.getElementById("dialect") as HTMLSelectElement;
+const checkBtn = document.getElementById("check-btn") as HTMLButtonElement;
+const issuesEl = document.getElementById("issues") as HTMLElement;
+const statsEl = document.getElementById("stats") as HTMLElement;
+const engineEl = document.getElementById("engine-pill") as HTMLElement;
+
+let checking = false;
+let dirty = true;
+let debounceTimer = 0;
+
+function renderStats() {
+  const s = readability(textEl.value);
+  const mins = Math.floor(s.readingTimeSeconds / 60);
+  const secs = Math.round(s.readingTimeSeconds % 60);
+  const time = mins > 0 ? `${mins}m ${secs}s` : `${secs}s`;
+  statsEl.innerHTML =
+    `<span><b>${s.words}</b> words</span>` +
+    `<span><b>${s.sentences}</b> sentences</span>` +
+    `<span><b>${s.avgWordsPerSentence}</b> words/sentence</span>` +
+    `<span><b>${time}</b> read</span>` +
+    `<span>Flesch <b>${Math.round(s.fleschEase)}</b></span>` +
+    `<span><b>${s.clarityLabel}</b></span>`;
+}
+
+function kindClass(kind: string): string {
+  const k = kind.replace(/[^A-Za-z]/g, "");
+  return `k-${k}`;
+}
+
+function renderIssues(issues: Issue[]) {
+  if (!issues.length) {
+    issuesEl.innerHTML = '<div class="no-issues">✓ no issues found</div>';
+    return;
+  }
+  issuesEl.innerHTML = "";
+  for (const issue of issues) {
+    const div = document.createElement("div");
+    div.className = `issue ${kindClass(issue.kind)}`;
+
+    const head = document.createElement("div");
+    head.className = "issue-head";
+    const excerpt = document.createElement("span");
+    excerpt.className = "excerpt";
+    excerpt.textContent = `"${issue.excerpt}"`;
+    const kind = document.createElement("span");
+    kind.className = "kind";
+    kind.textContent = issue.kind;
+    head.append(excerpt, kind);
+
+    const msg = document.createElement("div");
+    msg.className = "issue-msg";
+    msg.textContent = issue.message;
+
+    div.append(head, msg);
+
+    for (const sug of issue.suggestions.slice(0, 5)) {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "chip";
+      chip.textContent = `Fix → ${sug}`;
+      chip.addEventListener("click", () => {
+        applyEdit(textEl, issue.offset, issue.length, sug);
+        dirty = true;
+        void runCheck();
+      });
+      div.appendChild(chip);
+    }
+    issuesEl.appendChild(div);
+  }
+}
+
+async function runCheck() {
+  if (checking) {
+    dirty = true;
+    return;
+  }
+  checking = true;
+  dirty = false;
+  renderStats();
+  const result = await checkTextDetailed(textEl.value, {
+    dialect: dialectEl.value as DialectName,
+  });
+  engineEl.textContent =
+    result.engine === "harper"
+      ? "engine: Harper WASM"
+      : result.engine === "fallback"
+        ? "engine: fallback"
+        : "engine: idle";
+  engineEl.className = `engine-pill ${result.engine}`;
+  renderIssues(result.issues);
+  checking = false;
+  if (dirty) void runCheck();
+}
+
+textEl.addEventListener("input", () => {
+  dirty = true;
+  renderStats();
+  clearTimeout(debounceTimer);
+  debounceTimer = window.setTimeout(() => void runCheck(), 500);
+});
+dialectEl.addEventListener("change", () => {
+  dirty = true;
+  void runCheck();
+});
+checkBtn.addEventListener("click", () => void runCheck());
+
+renderStats();
+void runCheck();

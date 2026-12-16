@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Open Grammarly 2.0 — a zero-cloud Chrome MV3 grammar checker powered by Harper WASM. 0 bytes sent to cloud.">
+<title>Open Grammarly 2.0 — Zero-Cloud Grammar Checker</title>
+<link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #070b12;
+    --panel: #0e1522;
+    --panel-2: #131d30;
+    --line: #1e2c44;
+    --text: #e8eef8;
+    --muted: #8ea0bd;
+    --accent: #4ade80;
+    --accent-dim: #173420;
+    --blue: #60a5fa;
+    --amber: #fbbf24;
+    --red: #f87171;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px 80px; }
+
+  header.hero {
+    padding: 72px 0 40px;
+    text-align: center;
+  }
+  .hero img.logo { width: 72px; height: 72px; margin-bottom: 18px; }
+  .hero h1 { font-size: 2.6rem; letter-spacing: -0.02em; }
+  .hero .tag {
+    display: inline-block;
+    margin: 14px 0 10px;
+    padding: 4px 14px;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    color: var(--accent);
+    font-size: 0.82rem;
+    font-family: var(--mono);
+  }
+  .hero p.lede {
+    color: var(--muted);
+    max-width: 620px;
+    margin: 10px auto 28px;
+    font-size: 1.05rem;
+  }
+  .cta-row { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    display: inline-block;
+    padding: 12px 26px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-decoration: none;
+    border: 1px solid transparent;
+  }
+  .btn-primary { background: var(--accent); color: #04120a; }
+  .btn-primary:hover { filter: brightness(1.1); }
+  .btn-ghost { border-color: var(--line); color: var(--text); background: var(--panel); }
+  .btn-ghost:hover { border-color: var(--blue); }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 26px;
+    margin-top: 44px;
+  }
+  .card h2 { font-size: 1.3rem; margin-bottom: 6px; }
+  .card .sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 18px; }
+
+  .sandbox-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .sandbox-bar label { font-size: 0.85rem; color: var(--muted); }
+  select, textarea {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font: inherit;
+  }
+  select { padding: 7px 10px; }
+  textarea#demo-text {
+    width: 100%;
+    min-height: 140px;
+    padding: 14px;
+    font-size: 1rem;
+    line-height: 1.55;
+    resize: vertical;
+  }
+  textarea#demo-text:focus { outline: none; border-color: var(--blue); }
+
+  .stats {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin: 10px 0 16px;
+  }
+  .stats b { color: var(--text); font-weight: 600; }
+  .engine-pill {
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-family: var(--mono);
+    border: 1px solid var(--line);
+    color: var(--muted);
+  }
+  .engine-pill.harper { border-color: var(--accent); color: var(--accent); }
+  .engine-pill.fallback { border-color: var(--amber); color: var(--amber); }
+
+  .issue {
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--blue);
+    border-radius: 8px;
+    background: var(--panel-2);
+    padding: 12px 14px;
+    margin-bottom: 10px;
+  }
+  .issue.k-Spelling { border-left-color: var(--red); }
+  .issue.k-Style, .issue.k-Repetition { border-left-color: var(--amber); }
+  .issue-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: baseline;
+    margin-bottom: 4px;
+  }
+  .issue-head .excerpt { font-family: var(--mono); font-size: 0.85rem; color: var(--blue); }
+  .issue-head .kind { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .issue-msg { font-size: 0.9rem; margin-bottom: 8px; color: var(--text); }
+  .chip {
+    display: inline-block;
+    margin: 0 8px 6px 0;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--accent);
+    background: var(--accent-dim);
+    color: var(--accent);
+    font-size: 0.8rem;
+    font-family: var(--mono);
+    cursor: pointer;
+  }
+  .chip:hover { background: var(--accent); color: #04120a; }
+  .no-issues { color: var(--accent); font-family: var(--mono); font-size: 0.9rem; padding: 8px 0; }
+
+  ol.steps { list-style: none; counter-reset: n; }
+  ol.steps li {
+    counter-increment: n;
+    position: relative;
+    padding: 10px 0 10px 52px;
+    color: var(--muted);
+    border-bottom: 1px solid var(--line);
+  }
+  ol.steps li:last-child { border-bottom: none; }
+  ol.steps li::before {
+    content: counter(n);
+    position: absolute;
+    left: 0; top: 10px;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    display: grid;
+    place-items: center;
+    font-family: var(--mono);
+    font-size: 0.9rem;
+  }
+  ol.steps code {
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-family: var(--mono);
+    font-size: 0.85em;
+    color: var(--text);
+  }
+
+  ul.facts { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  ul.facts li {
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  ul.facts li b { color: var(--text); display: block; margin-bottom: 2px; }
+
+  footer {
+    margin-top: 60px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  footer a { color: var(--blue); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <img class="logo" src="./icons/icon.svg" alt="Open Grammarly icon">
+    <h1>Open Grammarly 2.0</h1>
+    <span class="tag">0 bytes sent to cloud</span>
+    <p class="lede">
+      A zero-cloud Chrome MV3 grammar checker powered by
+      <b>Harper WASM</b> — every lint runs locally in your browser.
+      Inline underlines, shadow-DOM UI, six English dialects including
+      Nigerian English, and a personal dictionary. Nothing ever leaves
+      your machine.
+    </p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="./downloads/open-grammarly-v2.0.0.zip" download>
+        Download Chrome Extension (.zip)
+      </a>
+      <a class="btn btn-ghost" href="https://github.com/DrDanielGrace/open-grammarly">
+        View Source on GitHub
+      </a>
+    </div>
+  </header>
+
+  <section class="card" id="sandbox">
+    <h2>Live sandbox</h2>
+    <p class="sub">
+      The real Harper WASM engine, running right here in your browser.
+      Edit the text, pick a dialect, hit Check — or click a Fix chip to
+      apply a suggestion.
+    </p>
+    <div class="sandbox-bar">
+      <label for="dialect">Dialect</label>
+      <select id="dialect">
+        <option selected>Nigerian</option>
+        <option>British</option>
+        <option>American</option>
+        <option>Canadian</option>
+        <option>Australian</option>
+        <option>Indian</option>
+      </select>
+      <button id="check-btn" class="btn btn-primary" style="padding:8px 22px;cursor:pointer;border:none">Check</button>
+      <span id="engine-pill" class="engine-pill">engine: warming up…</span>
+    </div>
+    <textarea id="demo-text" spellcheck="false">I travelled to Lagos last week and teh traffic was was madness. The danfo driver asked for two thousand Naira and I no even get change. We stopped to buy jollof rice and suya near Lekki, then I realised I forgot my WAEC result at home. This sentence has a seperate problem aswell.</textarea>
+    <div class="stats" id="stats"></div>
+    <div id="issues"></div>
+  </section>
+
+  <section class="card">
+    <h2>What it checks</h2>
+    <ul class="facts">
+      <li><b>Spelling, grammar, punctuation, style</b>Real Harper lints — spelling, agreement, repeated words, punctuation and readability — not a toy regex demo.</li>
+      <li><b>Six dialects + Nigerian English</b>British spelling rules plus a curated 208-word Nigerian vocabulary (Lagos, Naira, Jollof, Okada, Danfo, NYSC, WAEC…).</li>
+      <li><b>Rich-text safe edits</b>Fixes apply through Range surgery that preserves your formatting and undo stack — never an innerText wipe.</li>
+      <li><b>Shadow-DOM overlay</b>All UI lives inside a closed shadow root, so page CSS can never break the extension and the extension never leaks styles.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Install in Chrome</h2>
+    <ol class="steps">
+      <li>Download <code>open-grammarly-v2.0.0.zip</code> above and unzip it.</li>
+      <li>Open <code>chrome://extensions</code> and turn on <code>Developer mode</code> (top right).</li>
+      <li>Click <code>Load unpacked</code> and select the unzipped folder.</li>
+    </ol>
+  </section>
+
+  <footer>
+    <p>
+      Open Grammarly 2.0 — MIT licensed ·
+      <a href="https://github.com/DrDanielGrace/open-grammarly">github.com/DrDanielGrace/open-grammarly</a><br>
+      <a href="https://creativegrace.tech">creativegrace.tech</a> ·
+      <a href="https://aerospace.creativegrace.tech">aerospace.creativegrace.tech</a>
+    </p>
+  </footer>
+</div>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>
