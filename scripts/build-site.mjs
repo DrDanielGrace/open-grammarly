@@ -58,6 +58,7 @@ mkdirSync(join(out, "downloads"), { recursive: true });
 
 cpSync(join(site, "index.html"), join(out, "index.html"));
 copyDir(join(root, "icons"), join(out, "icons"));
+copyDir(join(site, "icons"), join(out, "icons"));
 cpSync(WASM_SRC, join(out, "harper_wasm_slim_bg.wasm"));
 cpSync(ZIP_SRC, join(out, "downloads/open-grammarly-v2.0.0.zip"));
 
